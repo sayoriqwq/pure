@@ -1,0 +1,68 @@
+# Pure — Design System & Taste Rules
+
+`pure` is a quiet, soft, content-first personal writing studio. Every rule below traces to a direct user decision; follow the exact tokens, measurements, and boundaries rather than improvising decoration or increasing visual contrast.
+
+## Principle
+
+- **Every visual element, typographic adjustment, and animation must trace to product semantics; apply refinements incrementally without altering locked contrast or mood.**
+  Why: Unmotivated elements create Franken-collage AI slop, and sweeping multi-variable changes break hard-won soft visual atmosphere.
+
+## Surfaces
+
+- **Never wrap lists, `thoughts` entries, or `about` works in cards, tinted backdrop veils, or borders; never add a `1px` vertical or horizontal divider separating navigation from main content (including mobile `<= 720px`)—separate regions with whitespace only (`gap: 44px; padding-left: 44px` on desktop, `gap: 32px` on mobile).**
+  Why: Preserves an unobstructed, quiet studio where spatial proximity establishes structure without visual containers or lines.
+
+- **Never place avatars, `@handle`, personal monograms, or decorative badges (`*`, pinned icons) on the default pre-Water surface.**
+  Why: Readers arriving on the home page meet the writing first. They can discover the more personal side of the site through `water it` or a shared link.
+
+## Color
+
+- **Always use the soft warm-neutral token palette and never harden contrast.**
+  - Light canvas: `--canvas: #faf9f7`, `--ink: #2c2b29`, `--body-ink: #474542`, `--muted: #7c7872`, `--faint: #a8a49d`, `--whisper: #c2beb7`, `--hairline: rgba(44, 43, 41, 0.085)`, `--link-line: rgba(44, 43, 41, 0.24)`, `--code-bg: #f3f2ef`.
+  - Dark canvas: `--canvas: #161615`, `--ink: #e6e4df`, `--body-ink: #bfbcb6`, `--muted: #827f79`, `--faint: #5e5b56`, `--whisper: #474540`, `--hairline: rgba(230, 228, 223, 0.085)`, `--link-line: rgba(230, 228, 223, 0.24)`, `--code-bg: #1e1d1c`.
+  - Never use pure `#ffffff`/`#000000`, never darken `--faint`, and never bump body or list-title font weight above `400` to raise contrast.
+  Why: Soft, low-glare contrast creates a calm, comfortable reading space; tightening contrast makes the page feel cold and heavy.
+
+- **Never use traditional link blue or heavy `1.5px+` solid bottom borders on links. Prose links inherit text color with a `1px` `--link-line` underline (`text-underline-offset: 4px; text-decoration-skip-ink: auto`).**
+  Why: Traditional link blue clashes with the muted paper palette, and heavy bottom borders visually collide with CJK glyph bottoms.
+
+## Typography
+
+- **Always render Chinese text and all body prose in unified modern sans (`Inter`, `Noto Sans SC`, `PingFang SC`) at `15.5px / 29px`, `font-weight: 400`, `letter-spacing: 0.012em`. Never load or fall back to `LXGW WenKai` (霞鹜文楷), `Songti SC`, or `Noto Serif SC`.**
+  Why: Design direction centers on clean modern sans; Chinese serif and handwritten fonts looked cheap or unnecessarily heavy on screen.
+
+- **Reserve `Newsreader` italic serif strictly for lowercase English micro-voice (left rail navigation `writing / thoughts / about`, `Today` date group labels, and the `water it / dry it` prompt). Never use serif fonts or dot-numerals (`12.31`) for post dates.**
+  Why: Lowercase English italic serif adds gentle editorial warmth to structural micro-voice without competing with Chinese sans prose, while serif dot-numerals clash awkwardly with modern sans Chinese titles.
+
+- **On reading surfaces (Article and About `.prose`), always apply three non-contrast-altering typographic refinements:**
+  1. Measure & wrapping: `max-width: min(620px, 40ic)`, `text-autospace: normal`, `text-spacing-trim: space-first`, `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
+  2. Proximity spacing: `h1` `margin: 0 0 22px`, `h2` `margin: 48px 0 12px`, `p` `margin: 0 0 25px`, `.work-name` `margin: 0 0 3px`.
+  3. Optical scale: `h1` and `h2` `line-height: 26px`; inline `<code>` `font-size: 0.84em` (`JetBrains Mono` / `SF Mono`).
+  Why: Tightening `h2` toward its own paragraph makes section ownership unmistakable without dividers, and `text-autospace` plus `0.84em` inline code smooth CJK/Latin and monospace visual friction while keeping soft contrast untouched.
+
+## Spacing & layout
+
+- **Use a classic two-column left-rail layout (`84px` sticky rail + `44px` grid gap + `44px` main left offset + `minmax(0, 620px)` content); never invent eccentric novelty layout skeletons. Right-align nav items at rail top, and anchor environment controls (unlocked Sunlit droplet + light/dark icon) horizontally side-by-side (`gap: 6px`) at the bottom of the sticky left rail (`52px` above viewport bottom, optically flush with rail right edge; horizontal top-right on `<= 720px`).**
+  Why: A classic left-rail skeleton stays quietly behind the content; anchoring low-frequency environment icons horizontally at the bottom of the rail preserves the two-column axis without introducing a third corner and prevents geometric icons from clashing visually or semantically with the serif text nav.
+
+- **On Home (`/`), never group posts by year, never right-align dates in a distant column, and never compress Home into a tight feed. Keep airy vertical spacing (`gap: 22px`, title `line-height: 28px`, inner `gap: 2px`) with harmonized sans date `Dec 31, 2026` (`Inter`, `12px`, `line-height: 20px`, `--faint`, `tabular-nums`) stacked directly under each title, keeping lossless `text-autospace: normal` and `text-wrap: balance`.**
+  Why: Launching with curated mature essays makes year grouping collapse into a single group; far-right dates clash visually against ragged CN/EN title lengths; stacking `Dec 31, 2026` carries the year cleanly while airy spacing preserves visual comfort.
+
+- **Article reading pages (`/<slug>`) render only the title and body prose (headings, paragraphs, blockquotes, code, inline links). Never render `← writing` back-links, publish dates under the title, reading time, tags, TOC clutter, or Tufte sidenotes.**
+  Why: Protects undivided reading attention; the persistent left rail already provides navigation back to `writing`.
+
+## Motion
+
+- **Sunlit atmosphere always transitions across the whole canvas (`opacity 650ms ease-in-out` plus whole-sky sunset/sunrise keyframes). Never use origin-based `clip-path: circle(...)` reveals or localized button ripples for Sunlit.**
+  Why: Sunlit expresses ambient daylight filling the entire room like opening curtains; radial `clip-path` expansions feel like flashy product UI gimmicks that disrupt the natural calm atmosphere.
+
+## Interaction
+
+- **Never hide metadata (such as post dates) at `opacity: 0` waiting for `:hover` reveal. Metadata is either honestly visible at rest or omitted completely.**
+  Why: Hover-hidden metadata feels evasive, creates visual flicker during high-frequency scanning, and fails on touch devices.
+
+- **On Home (`writing`), list rows rest at `opacity: 0.72` and rise to `1` on hover (`180ms cubic-bezier(0.23, 1, 0.32, 1)`); never dim sibling rows, add gliding edge cursors, or apply blur to the article list. Restrict `flow.rest`-style asymmetric micro-blur (`blur(1.2px); opacity: 0.44` settling over `1300ms ease` vs sharp in `180ms var(--ease-out)`, with `B` clear-all and touch/reduced-motion bypass) strictly to `thoughts`.**
+  Why: High-frequency article scanning must stay gentle and unobstructed, whereas micro-blur in `thoughts` fits focusing calmly on one casual fragment at a time.
+
+- **Clicking `water it` in `about` reveals the `thoughts` link and droplet, enables Sunlit, and saves those preferences in `localStorage`. The droplet toggles Sunlit alone. Clicking `dry it` hides both controls and turns off Sunlit. The public `/thoughts` page always renders on direct visits, reloads, and history navigation without changing these preferences.**
+  Why: Readers can open a shared link immediately and still discover the surprise later. Returning visitors can switch back to a plain theme and keep the link in their navigation.
