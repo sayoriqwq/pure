@@ -4,17 +4,36 @@ const sky = document.getElementById("sunlit-sky")!;
 const wind = sky.querySelector<SVGSVGElement>("#leaves svg")!;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let pausedAt: number | undefined;
+let preparing = false;
+let setWindActive: ((active: boolean) => void) | undefined;
+
+function startWind() {
+  if (setWindActive) return setWindActive(true);
+  if (preparing) return;
+  preparing = true;
+  void import("./wind")
+    .then(({ prepareWind }) => prepareWind(wind))
+    .then((activate) => {
+      setWindActive = activate;
+      if (pausedAt === undefined) activate?.(true);
+    })
+    .catch(() => {
+      // Keep the original SVG if the accelerated path is unavailable.
+    });
+}
 
 function syncWind() {
   const visible = root.contains("sunlit") || getComputedStyle(sky).opacity !== "0";
   if (reduced.matches || !visible) {
     if (pausedAt !== undefined) return;
+    setWindActive?.(false);
     wind.pauseAnimations();
     pausedAt = performance.now();
   } else if (pausedAt !== undefined) {
     wind.setCurrentTime(wind.getCurrentTime() + (performance.now() - pausedAt) / 1000);
     wind.unpauseAnimations();
     pausedAt = undefined;
+    startWind();
   }
 }
 
@@ -27,6 +46,7 @@ sky.addEventListener("transitionend", (event) => {
   if (event.target === sky && event.propertyName === "opacity") syncWind();
 });
 syncWind();
+if (pausedAt === undefined) startWind();
 
 document.addEventListener("astro:before-swap", (event) => {
   const doc = event.newDocument;
