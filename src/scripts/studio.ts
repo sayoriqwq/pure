@@ -1,8 +1,19 @@
 import { swapFunctions } from "astro:transitions/client";
 const root = document.documentElement.classList;
 const sky = document.getElementById("sunlit-sky")!;
-const wind = sky.querySelector<SVGSVGElement>("#leaves svg")!;
+const leaf = sky.querySelector<HTMLElement>("#leaves")!;
+const wind = leaf.querySelector("svg")!;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const leaves = new Image();
+leaves.src = new URL("../styles/leaves.png", import.meta.url).href;
+// Fade the shared layer so switching from SVG to canvas cannot skip the fade.
+const leavesReady = leaves
+  .decode()
+  .catch(() => {}) // The CSS background can still render if decoding fails.
+  .then(() => leaf.classList.add("ready"));
+const sunset = "sunlit-animate-sunset";
+const sunrise = "sunlit-animate-sunrise";
+let ink: Animation | undefined;
 let pausedAt: number | undefined;
 let preparing = false;
 let setWindActive: ((active: boolean) => void) | undefined;
@@ -11,8 +22,8 @@ function startWind() {
   if (setWindActive) return setWindActive(true);
   if (preparing) return;
   preparing = true;
-  void import("./wind")
-    .then(({ prepareWind }) => prepareWind(wind))
+  void Promise.all([import("./wind"), leavesReady])
+    .then(([{ prepareWind }]) => prepareWind(wind, leaves))
     .then((activate) => {
       setWindActive = activate;
       if (pausedAt === undefined) activate?.(true);
@@ -22,14 +33,69 @@ function startWind() {
     });
 }
 
-function syncWind() {
+function palette() {
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    ["--ink", "--body-ink", "--muted", "--faint", "--whisper"].map((name) => [
+      name,
+      style.getPropertyValue(name),
+    ]),
+  );
+}
+
+function skyAnimation() {
+  return sky.getAnimations().find((a) => a instanceof CSSAnimation && a.playState === "running");
+}
+
+function endDaylightChange() {
+  if (root.contains(sunset) || root.contains(sunrise)) root.remove(sunset, sunrise);
+  ink?.cancel();
+  ink = undefined;
+}
+
+function toggleTheme() {
+  if (reduced.matches || (!root.contains("sunlit") && getComputedStyle(sky).opacity === "0")) {
+    root.toggle("dark");
+    return;
+  }
+  const current = skyAnimation();
+  if (current) {
+    root.toggle("dark");
+    // Reversing at time zero would start playback at the far endpoint.
+    if (current.currentTime === 0) return endDaylightChange();
+    current.reverse();
+    ink?.reverse();
+    return;
+  }
+  const before = palette();
+  const dark = root.toggle("dark");
+  root.remove(sunset, sunrise);
+  root.add(dark ? sunset : sunrise);
+  const duration = skyAnimation()?.effect?.getTiming().duration;
+  if (typeof duration !== "number") return;
+
+  // Switch ink once the sky has darkened or brightened enough. Reversing the
+  // same timeline keeps the text on the correct side of the color change.
+  const after = palette();
+  ink = document.documentElement.animate(
+    [{ ...before, easing: "steps(1, end)" }, { ...after, offset: dark ? 0.45 : 0.32 }, after],
+    duration,
+  );
+}
+
+function syncSunlit() {
   const visible = root.contains("sunlit") || getComputedStyle(sky).opacity !== "0";
+  // Preference restoration can also remove the animation classes.
+  if (ink && !root.contains(sunset) && !root.contains(sunrise)) endDaylightChange();
   if (reduced.matches || !visible) {
     if (pausedAt !== undefined) return;
+    sky.toggleAttribute("data-paused", true);
+    endDaylightChange();
     setWindActive?.(false);
     wind.pauseAnimations();
     pausedAt = performance.now();
   } else if (pausedAt !== undefined) {
+    sky.removeAttribute("data-paused");
     wind.setCurrentTime(wind.getCurrentTime() + (performance.now() - pausedAt) / 1000);
     wind.unpauseAnimations();
     pausedAt = undefined;
@@ -37,15 +103,12 @@ function syncWind() {
   }
 }
 
-new MutationObserver(syncWind).observe(document.documentElement, { attributeFilter: ["class"] });
-reduced.addEventListener("change", () => {
-  if (reduced.matches) root.remove("sunlit-animate-sunset", "sunlit-animate-sunrise");
-  syncWind();
-});
+new MutationObserver(syncSunlit).observe(document.documentElement, { attributeFilter: ["class"] });
+reduced.addEventListener("change", syncSunlit);
 sky.addEventListener("transitionend", (event) => {
-  if (event.target === sky && event.propertyName === "opacity") syncWind();
+  if (event.target === sky && event.propertyName === "opacity") syncSunlit();
 });
-syncWind();
+syncSunlit();
 if (pausedAt === undefined) startWind();
 
 document.addEventListener("astro:before-swap", (event) => {
@@ -78,14 +141,10 @@ document.addEventListener("click", (event) => {
       root.toggle("sunlit");
       break;
     case "dark":
-      root.toggle("dark");
+      toggleTheme();
       break;
     default:
       return;
-  }
-  root.remove("sunlit-animate-sunset", "sunlit-animate-sunrise");
-  if (action === "dark" && root.contains("sunlit") && !reduced.matches) {
-    root.add(root.contains("dark") ? "sunlit-animate-sunset" : "sunlit-animate-sunrise");
   }
   try {
     localStorage.setItem(
@@ -99,8 +158,6 @@ document.addEventListener("click", (event) => {
   } catch {}
 });
 
-document.addEventListener("animationend", ({ animationName }) => {
-  if (animationName === "sunlit-sunset" || animationName === "sunlit-sunrise") {
-    root.remove("sunlit-animate-sunset", "sunlit-animate-sunrise");
-  }
+sky.addEventListener("animationend", ({ target }) => {
+  if (target === sky && !skyAnimation()) endDaylightChange();
 });

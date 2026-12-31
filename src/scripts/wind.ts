@@ -1,13 +1,6 @@
 import type { Room } from "./room";
 
-async function image(src: string) {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  return createImageBitmap(img);
-}
-
-export async function prepareWind(svg: SVGSVGElement) {
+export async function prepareWind(svg: SVGSVGElement, image: HTMLImageElement) {
   if (!HTMLCanvasElement.prototype.transferControlToOffscreen || !CSS.supports("selector(:has(*))"))
     return;
   const leaf = svg.parentElement!;
@@ -31,10 +24,10 @@ export async function prepareWind(svg: SVGSVGElement) {
       <feTurbulence type="fractalNoise" seed="${turbulence.seed.baseVal}" numOctaves="${turbulence.numOctaves.baseVal}" baseFrequency="${peak.join(" ")}"/>
     </filter><rect width="100%" height="100%" filter="url(#field)"/>
   </svg>`;
-  const [leaves, noise] = await Promise.all([
-    image(new URL("../styles/leaves.png", import.meta.url).href),
-    image("data:image/svg+xml," + encodeURIComponent(field)),
-  ]);
+  const texture = new Image();
+  texture.src = "data:image/svg+xml," + encodeURIComponent(field);
+  await texture.decode();
+  const [leaves, noise] = await Promise.all([createImageBitmap(image), createImageBitmap(texture)]);
 
   const canvas = document.createElement("canvas");
   canvas.width = drawWidth + 2 * border;
@@ -67,7 +60,12 @@ export async function prepareWind(svg: SVGSVGElement) {
   };
   function settle() {
     if (retired || !running || document.hidden) return;
-    const sway = leaf.getAnimations()[0];
+    const sway = leaf
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSAnimation && animation.animationName === "sunlit-billow",
+      );
     const current = ++serial;
     const pending = sky
       .getAnimations({ subtree: true })

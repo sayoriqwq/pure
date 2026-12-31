@@ -10,6 +10,9 @@
 html.sunlit #sunlit-sky {
   opacity: 1;
 }
+#sunlit-sky[data-paused] #dappled-light * {
+  transition: none;
+}
 #sunlit-sky > canvas {
   position: absolute;
   inset: 0;
@@ -115,13 +118,14 @@ html.sunlit-animate-sunrise #sunlit-sky {
   position: absolute;
   inset: 0;
   opacity: 0.5;
-  transition: background 1s var(--sunlit-timing);
+  color: var(--bounce-light);
+  transition: color 1s var(--sunlit-timing);
 }
 #glow {
-  background: linear-gradient(309deg, var(--bounce-light), var(--bounce-light) 20%, transparent);
+  background: linear-gradient(309deg, currentColor, currentColor 20%, transparent);
 }
 #glow-bounce {
-  background: linear-gradient(355deg, var(--bounce-light) 0%, transparent 30%, transparent 100%);
+  background: linear-gradient(355deg, currentColor 0%, transparent 30%, transparent 100%);
 }
 
 .blinds-perspective {
@@ -135,8 +139,6 @@ html.sunlit-animate-sunrise #sunlit-sky {
   transform-origin: top right;
   transform-style: preserve-3d;
   transform: matrix3d(0.75, -0.0625, 0, 0.0008, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-}
-html.sunlit .blinds-perspective {
   transition:
     transform 1.7s var(--sunlit-timing),
     opacity 4s ease;
@@ -167,6 +169,13 @@ html:not(.sunlit) #leaves {
   max-width: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  #leaves {
+    opacity: 0;
+  }
+  #leaves.ready {
+    opacity: 1;
+    transition: opacity 650ms ease-in-out;
+  }
   #leaves:has(> canvas) {
     filter: none;
     background-image: none;
@@ -183,6 +192,9 @@ html:not(.sunlit) #leaves {
 #blinds .shutter,
 #blinds .bar {
   background-color: var(--shadow);
+  transition:
+    background-color 1s var(--sunlit-timing),
+    height 1s var(--sunlit-timing);
 }
 #blinds > .shutters {
   display: flex;
@@ -207,7 +219,6 @@ html.dark #blinds > .shutters {
 .shutter {
   width: 100%;
   height: 40px;
-  transition: height 1s var(--sunlit-timing);
 }
 html.dark .shutter {
   height: 80px;
@@ -237,6 +248,7 @@ html.dark .shutter {
   #glow-bounce,
   .blinds-perspective,
   #blinds > .shutters,
+  .bar,
   .shutter {
     animation: none !important;
     transition-duration: 0.01ms !important;
