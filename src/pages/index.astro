@@ -1,0 +1,27 @@
+---
+import Studio from "../layouts/Studio.astro";
+import { publishedPosts } from "../posts";
+const posts = await publishedPosts();
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+---
+
+<Studio page="writing">
+  <ul class="flex flex-col gap-[22px]">
+    {posts.map(({ slug, entry: { data } }) => (
+      <li>
+        <a
+          class="flex flex-col items-start gap-[2px] text-ink opacity-72 transition-opacity duration-180 ease-out hover:opacity-100 focus-visible:opacity-100"
+          href={"/" + slug}
+        >
+          <span class="text-balance leading-[28px]">{data.title}</span>
+          <time
+            class="text-faint text-[12px] leading-[20px] tracking-[0.01em] tabular-nums"
+            datetime={data.date}
+          >
+            {dateFormat.format(new Date(data.date))}
+          </time>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Studio>

@@ -1,0 +1,27 @@
+---
+import { getEntry } from "astro:content";
+import { renderProse } from "../posts";
+import Studio from "../layouts/Studio.astro";
+const about = await getEntry("profile", "about");
+if (!about) throw new Error("Missing about.md in content directory");
+const { Content } = await renderProse(about);
+---
+
+<Studio page="about" title="about">
+  <div class="prose about flex flex-col">
+    <Content />
+    <p class="water font-voice text-[16.5px]">
+      <span class="locked">want to know me more? </span>
+      <span class="lit">too much? </span>
+      <span class="unlit">thoughts stay open. click the droplet anytime for light, or </span>
+      <button
+        data-action="water"
+        class="italic underline decoration-dotted decoration-1 underline-offset-5 transition-opacity hover:opacity-72"
+      >
+        <span class="locked">water it</span>
+        <span class="unlocked">dry it</span>
+      </button>
+      .
+    </p>
+  </div>
+</Studio>

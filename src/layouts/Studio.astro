@@ -1,0 +1,119 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import "../styles/prose.css";
+import Sunlit from "../components/Sunlit.astro";
+
+interface Props {
+  page: "writing" | "about" | "thoughts";
+  title?: string;
+}
+const { page, title } = Astro.props;
+const links = ["writing", "thoughts", "about"];
+---
+
+<!doctype html>
+<html lang="zh-CN" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title ? title + " · pure" : "pure"}</title>
+    <script is:inline>
+      (() => {
+        const key = "pure:preferences";
+        const root = document.documentElement.classList;
+        function restore() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(key)) ?? {};
+            root.remove("sunlit-animate-sunset", "sunlit-animate-sunrise");
+            root.toggle("dark", saved.dark === true);
+            root.toggle("unlocked", saved.unlocked === true);
+            root.toggle("sunlit", saved.unlocked === true && saved.sunlit === true);
+          } catch {}
+        }
+        restore();
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) restore();
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key === key || event.key === null) restore();
+        });
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+    <script>
+      import "../scripts/studio";
+    </script>
+  </head>
+  <body>
+    <Sunlit />
+    <div
+      id="studio"
+      class="relative z-2 mx-auto grid min-h-dvh max-w-[960px] grid-cols-[84px_minmax(0,620px)] gap-[44px] px-[48px] pt-[96px] pb-[52px] narrow:grid-cols-1 narrow:grid-rows-[auto_1fr] narrow:gap-[32px] narrow:px-[24px] narrow:pt-[36px] narrow:pb-[64px]"
+    >
+      <aside class="sticky top-[96px] flex h-[calc(100dvh-148px)] min-h-[200px] flex-col items-end justify-between self-start narrow:static narrow:h-auto narrow:min-h-0 narrow:flex-row narrow:items-center">
+        <nav
+          aria-label="Primary"
+          class="flex flex-col items-end gap-[5px] font-voice text-[16.5px] italic narrow:flex-row narrow:items-center narrow:gap-[18px]"
+        >
+          {links.map((name) => (
+            <a
+              href={name === "writing" ? "/" : "/" + name}
+              aria-current={page === name ? "page" : undefined}
+              class:list={[
+                "text-faint transition-colors duration-160 ease-out hover:text-ink focus-visible:text-ink aria-[current=page]:text-ink",
+                { unlocked: name === "thoughts" },
+              ]}
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
+        <div class="-mr-[7px] flex items-center justify-end gap-[6px] narrow:mr-0">
+          <button
+            class="icon unlocked"
+            data-action="sunlit"
+            aria-label="Toggle Sunlit atmosphere"
+            title="切换窗边光影"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            >
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+          </button>
+          <button class="icon" data-action="dark" aria-label="Toggle theme" title="切换柔和亮暗">
+            <svg
+              class="dark:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg
+              class="hidden dark:block"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </aside>
+      <main class="min-h-[280px] min-w-0 pb-[56px] pl-[44px] wrap-anywhere narrow:pb-[24px] narrow:pl-0">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

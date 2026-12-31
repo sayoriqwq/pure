@@ -1,0 +1,66 @@
+---
+import Studio from "../layouts/Studio.astro";
+import "../styles/thoughts.css";
+
+const worker = import.meta.env.PUBLIC_WORKER_URL;
+if (process.env.PURE_CONTENT_DIR && !worker)
+  throw new Error("PUBLIC_WORKER_URL required for private content builds");
+const endpoint = worker ? new URL("/thoughts", worker).href : undefined;
+const preview = endpoint
+  ? undefined
+  : [
+      {
+        key: "1",
+        date: "2026-12-31 11:24",
+        html: "<p>柔和的纸白和柔炭黑比冷冰冰的高对比舒服太多。拉近距离之前是安静的工作室，拉开窗帘后是同一间屋子照进了光。</p>",
+      },
+      {
+        key: "2",
+        date: "2026-12-31 02:54",
+        html: "<p>把所有没有动机的装饰拆掉以后，页面终于安静下来了。</p>",
+      },
+      {
+        key: "3",
+        date: "2026-12-27 23:12",
+        html: "<p>解锁私人面之后，依然应该允许读者把光影关掉、在最素净的简单主题里继续看碎碎念。</p>",
+      },
+      {
+        key: "4",
+        date: "2026-12-27 15:08",
+        html: "<p>如果一条想法在手机上五秒钟发不出去，它大概率就会永远沉在备忘录最底端。</p>",
+      },
+      {
+        key: "5",
+        date: "2026-12-27 09:45",
+        html: "<p>不为了显得特别而去发明奇怪的骨架，好用的结构本身就应该退在内容后面。</p>",
+      },
+    ];
+---
+
+<Studio page="thoughts" title="thoughts">
+  <div id="thoughts" data-endpoint={endpoint} data-preview={JSON.stringify(preview)}>
+    <div id="entries"></div>
+    <p role="status" class="text-faint">
+      读取中…
+    </p>
+    <button id="retry" hidden class="text-muted">
+      重试
+    </button>
+    <button id="older" hidden class="text-faint">
+      更早的碎碎念
+    </button>
+    <button
+      id="clear"
+      hidden
+      class="font-voice text-[13.5px] text-faint italic transition-colors hover:text-ink"
+      aria-keyshortcuts="B"
+      aria-pressed="false"
+    >
+      clear all (B)
+    </button>
+  </div>
+  <noscript>请启用 JavaScript 阅读碎碎念。</noscript>
+  <script>
+    import "../scripts/thoughts";
+  </script>
+</Studio>

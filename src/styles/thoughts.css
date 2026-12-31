@@ -1,0 +1,89 @@
+#thoughts {
+  overflow-anchor: none;
+}
+#entries section {
+  margin-bottom: 44px;
+}
+#entries header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+#entries header h2 {
+  font: italic 400 15px/29px var(--font-serif-en);
+  color: var(--faint);
+}
+#entries article {
+  padding: 10px 0;
+  margin-bottom: 10px;
+  container-type: inline-size;
+}
+#entries time {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.thought {
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.thought > * + * {
+  margin-top: 10px;
+}
+.thought :is(ul, ol) {
+  list-style: revert;
+  padding-left: 1.5em;
+}
+.thought img {
+  height: auto;
+  max-height: min(348px, 45svh);
+  max-width: min(100%, 420px);
+  object-fit: contain;
+  object-position: left top;
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+  max-width: 420px;
+}
+.photos img {
+  max-height: 174px;
+}
+@container (width < 320px) {
+  .photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .thought {
+    opacity: 0.44;
+    filter: blur(1.2px);
+    transition:
+      filter 1300ms ease,
+      opacity 1300ms ease;
+  }
+  #entries:not(:has(article:hover, article:focus-within))
+    section:first-child
+    article:first-of-type
+    .thought,
+  #entries article:is(:hover, :focus-within) .thought,
+  #entries.clear .thought {
+    filter: none;
+    opacity: 1;
+    transition:
+      filter 180ms var(--ease-out),
+      opacity 180ms var(--ease-out);
+  }
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #clear {
+    display: none;
+  }
+}

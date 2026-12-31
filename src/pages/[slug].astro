@@ -1,0 +1,22 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import Studio from "../layouts/Studio.astro";
+import { publishedPosts, renderProse } from "../posts";
+
+export async function getStaticPaths() {
+  return (await publishedPosts()).map(({ slug, entry }) => ({
+    params: { slug },
+    props: { entry },
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry } = Astro.props;
+const { Content } = await renderProse(entry);
+---
+
+<Studio page="writing" title={entry.data.title}>
+  <article class="prose">
+    <h1>{entry.data.title}</h1>
+    <Content />
+  </article>
+</Studio>

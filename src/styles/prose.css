@@ -1,0 +1,143 @@
+.prose {
+  max-width: min(620px, 40ic);
+}
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  margin: 48px 0 12px;
+}
+.prose h1 {
+  margin: 0 0 22px;
+}
+.prose p {
+  margin: 0 0 25px;
+  text-wrap: pretty;
+}
+.prose blockquote {
+  margin: 26px 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--hairline);
+  color: var(--muted);
+}
+.prose :is(ol, ul) {
+  list-style: revert;
+  padding-left: 1.5em;
+  margin-bottom: 25px;
+}
+.prose :is(ol, ul) :is(ol, ul) {
+  margin: 0;
+}
+.prose .task-list-item {
+  list-style: none;
+  position: relative;
+}
+.prose .task-list-item > input[type="checkbox"] {
+  position: absolute;
+  inset-inline-start: -1.5em;
+  top: calc((1lh - 0.9em) / 2);
+  width: 0.9em;
+  height: 0.9em;
+  line-height: inherit;
+  accent-color: var(--muted);
+}
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  margin-block: 25px;
+  font-variant-numeric: tabular-nums;
+}
+.prose :is(th, td) {
+  padding-block: 2px;
+  vertical-align: top;
+  text-align: start;
+}
+.prose :is(th, td):not(:last-child) {
+  padding-inline-end: clamp(18px, 5vw, 32px);
+}
+.prose th {
+  font-weight: 600;
+  padding-bottom: 5px;
+}
+.prose details {
+  margin-bottom: 25px;
+}
+.prose summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.prose details[open] summary {
+  margin-bottom: 12px;
+}
+.prose hr {
+  border: 0;
+  margin-block: 48px;
+}
+.prose :is([data-footnote-ref], [data-footnotes] li) {
+  scroll-margin-top: 20vh;
+}
+.prose [data-footnotes] {
+  color: var(--muted);
+  margin-top: 48px;
+}
+.prose pre,
+.thought pre {
+  margin: 26px 0;
+  padding: 16px 20px;
+  background: var(--code-bg);
+  border-radius: 3px;
+  overflow-x: auto;
+  font: 13px/22px var(--font-mono);
+  color: var(--ink);
+}
+.astro-code span {
+  color: var(--shiki-light);
+}
+.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+main :not(pre) > code {
+  font: 0.84em var(--font-mono);
+  color: var(--ink);
+}
+:is(.prose, .thought) a {
+  color: inherit;
+  text-decoration: underline 1px var(--link-line);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: auto;
+  transition:
+    text-decoration-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.prose, .thought) a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+}
+
+.about.prose .water {
+  color: var(--muted);
+  margin: 5px 0 44px;
+}
+.water button {
+  color: var(--water-cue);
+}
+.sunlit .water button {
+  color: var(--water-warm);
+}
+.about.prose :is(h2, h2 ~ :not(.water)) {
+  order: 1;
+}
+.about.prose h2 {
+  font-size: 15.5px;
+  margin: 0 0 3px;
+}
+.about.prose h2 ~ p:not(.water) {
+  margin-bottom: 28px;
+}
