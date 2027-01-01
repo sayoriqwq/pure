@@ -1,0 +1,31 @@
+---
+import { articleMarkup } from "../article-markup";
+import "../styles/reading.css";
+
+// Resolve local Astro assets and remapped publication URLs before building image links.
+const html = articleMarkup(await Astro.slots.render("default"));
+---
+
+<Fragment set:html={html} />
+
+{html.includes("data-photo") && (
+  <dialog class="photo-viewer" aria-label="图片预览">
+    <div class="photo-shade"></div>
+    <button type="button" aria-label="关闭预览">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12m0-12L6 18"></path>
+      </svg>
+    </button>
+  </dialog>
+)}
+
+<script>
+  import "../scripts/reading";
+</script>

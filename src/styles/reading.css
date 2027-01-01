@@ -1,0 +1,155 @@
+article.prose p:has(> [data-photo]) {
+  margin-block: 28px;
+}
+.prose a[data-photo] {
+  --limit: 56svh;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+.prose a[data-photo="portrait"] {
+  --limit: min(360px, 44svh);
+}
+.prose a[data-photo] img {
+  max-height: var(--limit);
+  background: var(--code-bg);
+  border-radius: inherit;
+}
+.prose a[data-photo]:not([data-photo="auto"]) {
+  width: min(var(--width), 100%, var(--limit) * var(--aspect));
+  aspect-ratio: var(--aspect);
+}
+.prose a[data-photo]:not([data-photo="auto"]) img {
+  width: 100%;
+  height: auto;
+}
+
+@media screen and (scripting: enabled) {
+  .prose .spoiler {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin-inline: 2px;
+    padding-inline: 4px;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: 1.25;
+    border-radius: 4px;
+    color: transparent;
+    background: #191919;
+    user-select: none;
+  }
+  .dark .prose .spoiler {
+    background: color-mix(in srgb, var(--ink) 28%, var(--canvas));
+  }
+  .prose button.spoiler::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  .prose .spoiler[aria-expanded="true"] {
+    color: inherit;
+    background: var(--code-bg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .prose button.spoiler {
+      transition:
+        background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out);
+    }
+  }
+  @media (forced-colors: active) {
+    html .prose .spoiler[aria-expanded="false"] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}
+
+article.prose details {
+  margin-bottom: 20px;
+}
+article.prose details > summary {
+  position: relative;
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 0 8px 20px;
+  margin-inline-start: -20px;
+  font: 400 15px/28px var(--font-sans);
+  letter-spacing: normal;
+  color: var(--body-ink);
+  list-style: none;
+  cursor: pointer;
+  text-wrap: pretty;
+}
+article.prose details > summary::-webkit-details-marker {
+  display: none;
+}
+article.prose details[open] > summary {
+  margin-bottom: 0;
+}
+article.prose details > summary:active {
+  opacity: 0.72;
+}
+@media (hover: hover) and (pointer: fine) {
+  article.prose details > summary:hover {
+    color: var(--ink);
+  }
+}
+article.prose details > summary::before,
+article.prose details > summary::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 22px;
+  width: 10px;
+  height: 1px;
+  background: var(--muted);
+  border-radius: 1px;
+}
+article.prose details:not([open]) > summary::after {
+  transform: rotate(90deg);
+}
+article.prose details > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+article.prose details > :last-child:not(summary) {
+  margin-bottom: 0;
+}
+@media (max-width: 720px) {
+  article.prose details > summary {
+    margin-inline-start: 0;
+  }
+  article.prose details > p {
+    padding-inline-start: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  article.prose details > summary::after {
+    transition: transform 140ms var(--ease-out);
+  }
+  article.prose details[open] > p {
+    animation: disclose 140ms var(--ease-out);
+  }
+  @keyframes disclose {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (forced-colors: active) {
+  article.prose details > summary::before,
+  article.prose details > summary::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

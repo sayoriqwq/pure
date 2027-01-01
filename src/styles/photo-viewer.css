@@ -1,0 +1,71 @@
+html:has(dialog.photo-viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+dialog.photo-viewer {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  width: 100vw;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  background: transparent;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+dialog.photo-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+dialog.photo-viewer::backdrop {
+  background: transparent;
+}
+.photo-viewer .photo-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  cursor: zoom-out;
+}
+.photo-viewer img {
+  position: relative;
+  display: block;
+  width: min(90vw, 90dvh * var(--aspect));
+  aspect-ratio: var(--aspect);
+  height: auto;
+  max-width: none;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.photo-viewer img:active {
+  cursor: grabbing;
+}
+.photo-viewer button {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  color: var(--body-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-viewer button:hover {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+}
+.photo-viewer button svg {
+  width: 18px;
+  height: 18px;
+}

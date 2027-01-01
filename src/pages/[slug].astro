@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
 import Studio from "../layouts/Studio.astro";
+import ArticleBody from "../components/ArticleBody.astro";
 import { publishedPosts, renderProse } from "../posts";
 
 export async function getStaticPaths() {
@@ -17,6 +18,8 @@ const { Content } = await renderProse(entry);
 <Studio page="writing" title={entry.data.title}>
   <article class="prose">
     <h1>{entry.data.title}</h1>
-    <Content />
+    <ArticleBody>
+      <Content />
+    </ArticleBody>
   </article>
 </Studio>

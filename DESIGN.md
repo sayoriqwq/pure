@@ -74,6 +74,10 @@
 
 ## Interaction
 
+- **Open a standalone article photo from its place on the page.** Keep it left aligned in the text. Expand and return in 180ms with the site's ease-out. Drag and pinch follow the fingers directly. Small wheel movements make small adjustments around the pointer. Closing restores the same reading position and focus.
+
+- **Keep optional text in the reading flow.** Use a solid near-black mask on light paper for `||short phrases||`. Hover to peek and tap to pin or close without reflow. Longer notes use a native disclosure with a small plus or minus in the margin. Keep both readable without JavaScript.
+
 - **Never hide metadata (such as post dates) at `opacity: 0` waiting for `:hover` reveal. Metadata is either honestly visible at rest or omitted completely.**
   Why: Hover-hidden metadata feels evasive, creates visual flicker during high-frequency scanning, and fails on touch devices.
 
