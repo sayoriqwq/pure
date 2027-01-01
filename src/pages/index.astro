@@ -6,16 +6,16 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZ
 ---
 
 <Studio page="writing">
-  <ul class="flex flex-col gap-[22px]">
+  <ul class="flex flex-col gap-[20px]">
     {posts.map(({ slug, entry: { data } }) => (
       <li>
         <a
-          class="flex flex-col items-start gap-[2px] text-ink opacity-72 transition-opacity duration-180 ease-out hover:opacity-100 focus-visible:opacity-100"
+          class="relative flex w-fit max-w-full flex-col items-start pb-[4px] opacity-72 transition-opacity duration-180 ease-out hover:opacity-100 focus-visible:opacity-100 after:absolute after:inset-y-0 after:left-full after:w-[12px] narrow:w-full narrow:after:hidden"
           href={"/" + slug}
         >
           <span class="post-title">{data.title}</span>
           <time
-            class="text-faint text-[12px] leading-[20px] tracking-[0.01em] tabular-nums"
+            class="text-faint text-[12px] leading-[20px] tracking-normal proportional-nums"
             datetime={data.date}
           >
             {dateFormat.format(new Date(data.date))}

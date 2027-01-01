@@ -126,11 +126,11 @@ button {
   @apply text-[16px] leading-[28px] font-normal tracking-normal text-balance text-ink;
 }
 .icon {
-  @apply inline-flex size-[30px] items-center justify-center rounded-md text-faint transition duration-160 ease-out select-none hover:text-ink focus-visible:text-ink active:scale-95;
+  @apply inline-flex size-[32px] items-center justify-center rounded-md text-faint transition duration-160 ease-out select-none hover:text-ink focus-visible:text-ink active:scale-95;
 }
 .icon svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 html.sunlit .icon[data-action="sunlit"] {
   color: var(--water-cue);

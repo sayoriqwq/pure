@@ -43,3 +43,67 @@ test("the article title grows in place when a scrollbar appears and on return", 
   await page.goForward();
   expect(await measure(heading)).toEqual(articleTitle);
 });
+
+test("on desktop a date opens its essay but the empty space beside it stays quiet", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: /做设计要有动机/ });
+  const blank = await link.locator("span").evaluate((el) => {
+    const { right, y } = el.getBoundingClientRect();
+    return document.elementFromPoint(right + 120, y + 12)?.closest("a")?.href;
+  });
+  expect(blank).toBeUndefined();
+  await link.locator("time").click();
+  await expect(page).toHaveURL(/\/design-needs-motivation\/?$/);
+});
+
+test("dates sit against their titles and preserve the space between essays", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const links = page.locator("main li a");
+  const first = links.first();
+  const date = first.locator("time");
+  await expect(date).toHaveText("Dec 31, 2026");
+  await expect(date).toHaveCSS("font-variant-numeric", "proportional-nums");
+  const title = await first.locator("span").boundingBox();
+  const stamp = await date.boundingBox();
+  const next = await links.nth(1).locator("span").boundingBox();
+  expect(stamp!.y).toBe(title!.y + title!.height);
+  expect(next!.y - (stamp!.y + stamp!.height)).toBe(24);
+  expect((await first.boundingBox())!.height).toBe(52);
+});
+
+test("a narrow desktop window keeps its theme switch anchored when the article scrolls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 720, height: 840 });
+  await page.goto("/");
+  const theme = page.getByRole("button", { name: "Toggle theme" });
+  const before = await theme.boundingBox();
+  await page.getByRole("link", { name: /做设计要有动机/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("做设计要有动机");
+  expect(await theme.boundingBox()).toEqual(before);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test.describe("narrow touch screens", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("the entire row opens the article without shifting the title", async ({ page }) => {
+    await page.goto("/");
+    const link = page.getByRole("link", { name: /做设计要有动机/ });
+    const title = link.locator("span");
+    await page.evaluate(() => document.fonts.ready);
+    const before = await title.boundingBox();
+    await expect(link).toHaveCSS("width", "342px");
+    await link.tap({ position: { x: 320, y: 20 } });
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveText("做设计要有动机");
+    expect(await heading.boundingBox()).toMatchObject({ x: before!.x, y: before!.y });
+  });
+});
