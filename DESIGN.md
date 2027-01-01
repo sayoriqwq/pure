@@ -56,6 +56,22 @@
 - **Sunlit atmosphere always transitions across the whole canvas (`opacity 650ms ease-in-out` plus whole-sky sunset/sunrise keyframes). Never use origin-based `clip-path: circle(...)` reveals or localized button ripples for Sunlit.**
   Why: Sunlit expresses ambient daylight filling the entire room like opening curtains; radial `clip-path` expansions feel like flashy product UI gimmicks that disrupt the natural calm atmosphere.
 
+- **Treat Sunlit as Pure's visual signature.** Keep the sense of a window, directional light, reflected warmth and leaves moving in a breeze. Sunrise opens up quickly. Sunset takes its time and leaves an afterglow. Preserve the motion and its continuity through navigation and performance work.
+  *Why* — The room should reward a reader who stops to watch it and stay quiet for one who keeps reading.
+  <!-- 2027-01-01 用户确认「它绝对是我们的视觉核心嘛」「动画的流畅度和原来的味道不能丢」 -->
+
+- **Keep text the steadiest part of the scene.** Hold glyphs, line breaks and scroll position still. Keep prose, punctuation, code, comments and the code surface readable through the change. Never hide the article or flash a separate panel to mask a color change.
+  *Why* — A flash in the margin or a jump in a code block breaks the flow of reading even when the rest of the page looks smooth.
+  <!-- 2027-01-01 用户确认「文字可以作为怎么画面中最安定的部分」「那打断了阅读体验」 -->
+
+- **Make each sunrise or sunset read as a single change in light.** Let ink and code surfaces change while the room is visibly changing. Never let the sky settle and then switch the text. Judge the whole scene and a line of text separately at normal speed.
+  *Why* — Early ink can feel good on its own while the room loses continuity. A second beat draws attention to the type.
+  <!-- 2027-01-01 用户确认「好像是播放了两段动画，所以说字体的跳变会显得很明显」 -->
+
+- **Keep light/dark and Sunlit independent.** The droplet fades the whole room in or out without moving the page or changing the theme. With Sunlit off, switch light and dark instantly. With it on, play the corresponding sunrise or sunset. Respect reduced motion.
+  *Why* — The full day–night cycle belongs to the light in the room. The plain themes stay immediate.
+  <!-- 2027-01-01 用户确认「我们这里确实是有四个状态嘛」「黑到白就不要过渡」 -->
+
 ## Interaction
 
 - **Never hide metadata (such as post dates) at `opacity: 0` waiting for `:hover` reveal. Metadata is either honestly visible at rest or omitted completely.**
