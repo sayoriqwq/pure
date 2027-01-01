@@ -8,6 +8,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant narrow (@media (width <= 720px));
 @theme inline {
+  --font-nav: "Newsreader Nav", var(--font-serif-en);
   --font-voice: var(--font-serif-en);
   --color-ink: var(--ink);
   --color-muted: var(--muted);

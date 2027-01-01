@@ -7,6 +7,32 @@ test.use({
   },
 });
 
+test("all navigation labels use Newsreader even when external fonts are unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("pure:preferences", JSON.stringify({ unlocked: true })),
+  );
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.goto("/");
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
+    nodeId: root.nodeId,
+    selector: "nav a",
+  });
+  expect(nodeIds).toHaveLength(3);
+  for (const nodeId of nodeIds) {
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    expect(fonts).toMatchObject([
+      { isCustomFont: true, familyName: expect.stringMatching(/Newsreader/) },
+    ]);
+  }
+});
+
 test("the article title grows in place when a scrollbar appears and on return", async ({
   page,
 }) => {

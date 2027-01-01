@@ -1,0 +1,11 @@
+/* Newsreader italic (OFL 1.1, /newsreader-OFL.txt). Keep optical sizing for the
+   three labels, including "thoughts" before the reader unlocks it.
+   fonttools varLib.instancer node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2 wght=400 --no-recalc-timestamp -o voice.woff2
+   pyftsubset voice.woff2 --text=writingthoughtsabout --layout-features='*' --flavor=woff2 --output-file=src/styles/newsreader-nav.woff2 */
+@font-face {
+  font-family: "Newsreader Nav";
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src: url("./newsreader-nav.woff2?inline") format("woff2");
+}
