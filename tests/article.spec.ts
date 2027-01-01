@@ -1,5 +1,34 @@
 import { test, expect } from "@playwright/test";
 
+test("the article keeps its six heading levels on entry and reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /窗边的四秒钟/ }).click();
+  const headings = page.locator("article > :is(h1,h2,h3,h4,h5,h6)");
+  const scale = () =>
+    headings.evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((node) => {
+          const style = getComputedStyle(node);
+          return [node.tagName, [style.fontSize, style.lineHeight, style.fontWeight]];
+        }),
+      ),
+    );
+  const expected = {
+    H1: ["24px", "32px", "400"],
+    H2: ["18px", "28px", "600"],
+    H3: ["16px", "24px", "600"],
+    H4: ["15px", "24px", "600"],
+    H5: ["15px", "24px", "600"],
+    H6: ["14px", "24px", "600"],
+  };
+  await expect.poll(scale).toEqual(expected);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect.poll(scale).toEqual(expected);
+  await expect(page.locator("article > h3 + h4")).toHaveCSS("margin-top", "12px");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("a spoiler can be previewed, pinned, and closed in place alongside a native disclosure", async ({
   page,
 }) => {

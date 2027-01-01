@@ -122,6 +122,9 @@ button {
   outline: 1px dotted var(--muted);
   outline-offset: 4px;
 }
+@utility post-title {
+  @apply text-[16px] leading-[28px] font-normal tracking-normal text-balance text-ink;
+}
 .icon {
   @apply inline-flex size-[30px] items-center justify-center rounded-md text-faint transition duration-160 ease-out select-none hover:text-ink focus-visible:text-ink active:scale-95;
 }

@@ -13,7 +13,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZ
           class="flex flex-col items-start gap-[2px] text-ink opacity-72 transition-opacity duration-180 ease-out hover:opacity-100 focus-visible:opacity-100"
           href={"/" + slug}
         >
-          <span class="text-balance leading-[28px]">{data.title}</span>
+          <span class="post-title">{data.title}</span>
           <time
             class="text-faint text-[12px] leading-[20px] tracking-[0.01em] tabular-nums"
             datetime={data.date}

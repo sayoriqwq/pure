@@ -28,17 +28,17 @@
 
 ## Typography
 
+- **Keep the writing column fixed as a post opens.** Set list titles at `16px / 28px` and the article title at `24px / 32px`. Keep both at weight 400 with normal tracking. Cut directly between them. The first title starts at the same top left position on both pages, even when a scrollbar appears.
+
 - **Always render Chinese text and all body prose in unified modern sans (`Inter`, `Noto Sans SC`, `PingFang SC`) at `15.5px / 29px`, `font-weight: 400`, `letter-spacing: 0.012em`. Never load or fall back to `LXGW WenKai` (霞鹜文楷), `Songti SC`, or `Noto Serif SC`.**
   Why: Design direction centers on clean modern sans; Chinese serif and handwritten fonts looked cheap or unnecessarily heavy on screen.
 
 - **Reserve `Newsreader` italic serif strictly for lowercase English micro-voice (left rail navigation `writing / thoughts / about`, `Today` date group labels, and the `water it / dry it` prompt). Never use serif fonts or dot-numerals (`12.31`) for post dates.**
   Why: Lowercase English italic serif adds gentle editorial warmth to structural micro-voice without competing with Chinese sans prose, while serif dot-numerals clash awkwardly with modern sans Chinese titles.
 
-- **On reading surfaces (Article and About `.prose`), always apply three non-contrast-altering typographic refinements:**
-  1. Measure & wrapping: `max-width: min(620px, 40ic)`, `text-autospace: normal`, `text-spacing-trim: space-first`, `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
-  2. Proximity spacing: `h1` `margin: 0 0 22px`, `h2` `margin: 48px 0 12px`, `p` `margin: 0 0 25px`, `.work-name` `margin: 0 0 3px`.
-  3. Optical scale: `h1` and `h2` `line-height: 26px`; inline `<code>` `font-size: 0.84em` (`JetBrains Mono` / `SF Mono`).
-  Why: Tightening `h2` toward its own paragraph makes section ownership unmistakable without dividers, and `text-autospace` plus `0.84em` inline code smooth CJK/Latin and monospace visual friction while keeping soft contrast untouched.
+- **Keep the outline visible in the typography.** Leave 28px after the article title. Use 18/28px for H2, 16/24px for H3, 15/24px for H4 and H5, and 14/24px for H6. Use weight 600 for section headings. H5 and H6 use the body ink. Keep each section heading closer to the text that follows it.
+
+- **Keep the article and About columns within `min(620px, 40ic)`.** Use normal text autospace and space-first trimming. Balance headings, wrap paragraphs with `pretty` and leave 25px after each paragraph. Keep About work names at 15.5/26px with 3px below. Set inline code at 0.84em in JetBrains Mono or SF Mono.
 
 ## Spacing & layout
 

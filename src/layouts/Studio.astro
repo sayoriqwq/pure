@@ -47,9 +47,11 @@ const links = ["writing", "thoughts", "about"];
   </head>
   <body>
     <Sunlit />
+    <!-- Use viewport width for alignment. On narrow windows the 24px inset leaves
+         16px for a classic scrollbar after the controls' 8px optical adjustment. -->
     <div
       id="studio"
-      class="relative z-2 mx-auto grid min-h-dvh max-w-[960px] grid-cols-[84px_minmax(0,620px)] gap-[44px] px-[48px] pt-[96px] pb-[52px] narrow:grid-cols-1 narrow:grid-rows-[auto_1fr] narrow:gap-[32px] narrow:px-[24px] narrow:pt-[36px] narrow:pb-[64px]"
+      class="relative z-2 mx-[max(0px,(100vw_-_960px)/2)] grid min-h-dvh grid-cols-[84px_minmax(0,620px)] gap-[44px] px-[48px] pt-[96px] pb-[52px] narrow:grid-cols-[min(100vw_-_48px,100%_+_16px)] narrow:grid-rows-[auto_1fr] narrow:gap-[32px] narrow:px-[24px] narrow:pt-[36px] narrow:pb-[64px]"
     >
       <aside class="sticky top-[96px] flex h-[calc(100dvh-148px)] min-h-[200px] flex-col items-end justify-between self-start narrow:static narrow:h-auto narrow:min-h-0 narrow:flex-row narrow:items-center">
         <nav
