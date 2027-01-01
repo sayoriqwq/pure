@@ -1,0 +1,52 @@
+/* Native scrolling keeps mouse, trackpad and keyboard control. Leave touch overlays alone. */
+@media (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
+  html,
+  .prose :is(pre, table, .footnote) {
+    --scroll-thumb: color-mix(in srgb, var(--ink) 16%, transparent);
+    --scroll-active: color-mix(in srgb, var(--ink) 56%, transparent);
+  }
+  .prose :is(pre, table) {
+    --scroll-thumb: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .prose :is(pre, table):hover {
+    --scroll-thumb: color-mix(in srgb, var(--ink) 24%, transparent);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    html::-webkit-scrollbar,
+    .prose :is(pre, table, .footnote)::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+      background: transparent;
+    }
+    html::-webkit-scrollbar-thumb,
+    .prose :is(pre, table, .footnote)::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 4px solid transparent;
+      background-clip: padding-box;
+      border-radius: 100px;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    .prose :is(pre, table, .footnote)::-webkit-scrollbar-thumb:hover,
+    .prose :is(pre, table, .footnote):focus-visible::-webkit-scrollbar-thumb {
+      background-color: var(--scroll-active);
+    }
+    html::-webkit-scrollbar-track,
+    .prose :is(pre, table, .footnote)::-webkit-scrollbar-track {
+      background: transparent;
+      border: 0;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    .prose :is(pre, table, .footnote) {
+      scrollbar-color: var(--scroll-thumb) transparent;
+      scrollbar-width: thin;
+    }
+  }
+}
+.prose :is(pre, table) {
+  overscroll-behavior-x: contain;
+}
+.prose pre:focus-visible {
+  outline-offset: 2px;
+}

@@ -117,6 +117,15 @@ document.addEventListener("astro:before-swap", (event) => {
   const next = doc.getElementById("studio");
   doc.documentElement.className = root.value;
   if (!studio || !next) return;
+  // In writing, swap the live column immediately. A snapshot can briefly
+  // retain the previous page width when a classic scrollbar appears.
+  if (
+    (event.from.pathname === "/" && next.querySelector("main > article.prose")) ||
+    (event.to.pathname === "/" && studio.querySelector("main > article.prose"))
+  ) {
+    event.viewTransition.ready.catch(() => {});
+    event.viewTransition.skipTransition();
+  }
   event.swap = () => {
     const { deselectScripts, swapRootAttributes, swapHeadElements, saveFocus, swapBodyElement } =
       swapFunctions;

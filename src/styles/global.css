@@ -4,6 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource/noto-sans-sc/400.css";
 @import "@fontsource/noto-sans-sc/600.css";
+@import "./scrollbars.css";
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant narrow (@media (width <= 720px));
 @theme inline {
