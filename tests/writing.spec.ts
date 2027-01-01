@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { pageFonts } from "../src/page-fonts";
 
 test.use({
   viewport: { width: 1440, height: 750 },
@@ -56,6 +57,26 @@ test("navigation, titles, dates and reading text keep their faces without networ
   await page.goto("/about");
   await expectFont(page, ".water .unlocked", /Newsreader/);
   expect(external).toEqual([]);
+});
+
+test("a Chinese-only article keeps the same title baseline as a bilingual one", async ({
+  page,
+}) => {
+  await page.goto("/reading-sample");
+  const title = page.locator("article > h1");
+  const html = await title.evaluate((el) => el.outerHTML);
+  const measure = async (body: string) => {
+    const css = await pageFonts(body, false);
+    return title.evaluate(async (el, css) => {
+      document.querySelector("style[data-page-fonts]")!.textContent = css;
+      await Promise.all(Array.from(document.fonts, (face) => face.load()));
+      const range = new Range();
+      range.selectNodeContents(el);
+      const ink = range.getBoundingClientRect();
+      return [ink.top - el.getBoundingClientRect().top, ink.height];
+    }, css);
+  };
+  expect(await measure(html)).toEqual(await measure(html + "<p>Sunday morning</p>"));
 });
 
 test("the article title grows in place when a scrollbar appears and on return", async ({

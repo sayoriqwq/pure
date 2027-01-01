@@ -59,7 +59,13 @@ function family(stylesheet: string, name: string, weight: string, style = "norma
     }
     const rules = [];
     for (const [file, chars] of groups) {
-      const bytes = await subset(await readFile(file), chars, { targetFormat: "woff2" });
+      // A Chinese-only page still uses Inter's metrics for its line boxes.
+      // A space alone has no outline, so Chrome rejects that font. Keep one
+      // outline without widening the unicode range exposed to the page.
+      const blank = !chars.trim();
+      if (blank && files.get("x") !== file) continue;
+      const glyphs = blank ? chars + "x" : chars;
+      const bytes = await subset(await readFile(file), glyphs, { targetFormat: "woff2" });
       const range = Array.from(chars, (c) => "U+" + c.codePointAt(0)!.toString(16)).join(",");
       rules.push(
         `@font-face{font-family:"${name}";font-weight:${weight};font-style:${style};font-display:block;unicode-range:${range};src:url(data:font/woff2;base64,${bytes.toString("base64")}) format("woff2")}`,
