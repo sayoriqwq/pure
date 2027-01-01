@@ -239,11 +239,108 @@ test("narrow articles keep task markers, headings, notes and overflow readable",
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator("summary").click();
   await expect(page.locator("details p")).toBeVisible();
-  const ref = page.locator("[data-footnote-ref]");
+  await expect(page.locator("#footnote-label")).toHaveCSS("width", "1px");
+  const ref = page.getByRole("button", { name: "注释 1" });
+  await expect(ref).toHaveCSS("text-decoration-line", "none");
+  await expect(page.locator("[data-footnotes]")).toBeHidden();
+  await ref.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const before = await ref.boundingBox();
+  const history = await page.evaluate(() => [location.href, window.history.length]);
   await ref.click();
-  await expect(page.locator("[data-footnotes] li")).toBeInViewport();
+  const note = page.getByRole("note");
+  await expect(note).toBeInViewport({ ratio: 1 });
+  await expect(note).toHaveText(
+    "四秒是日夜切换时投影浓度变化的时间。单独点水滴打开或关掉整片光影只需 650 毫秒。",
+  );
+  await expect(note.locator("button, [data-footnote-backref]")).toHaveCount(0);
+  await expect(note).toHaveCSS("border-top-width", "0px");
+  expect(await ref.boundingBox()).toEqual(before);
+  await ref.click();
+  await expect(note).toBeHidden();
+  await ref.press("Enter");
+  await expect(note).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(note).toBeHidden();
+  await expect(ref).toBeFocused();
+  await expect(page.locator("details")).toHaveAttribute("open", "");
+  expect(await ref.boundingBox()).toEqual(before);
+  expect(await page.evaluate(() => [location.href, window.history.length])).toEqual(history);
+});
+
+test("a footnote near the bottom opens above its expanded touch target", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    await page.goto("/reading-sample");
+    await page.evaluate(() => document.fonts.ready);
+    const ref = page.getByRole("button", { name: "注释 1" });
+    const note = page.getByRole("note");
+    await ref.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - innerHeight + 28));
+    const mark = (await ref.boundingBox())!;
+    await page.touchscreen.tap(mark.x - 6, mark.y + 8);
+    await expect(note).toBeInViewport({ ratio: 1 });
+    const box = (await note.boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(mark.y);
+    expect(await note.evaluate((el) => el.getAnimations().length)).toBe(0);
+    await page.touchscreen.tap(10, 60);
+    await expect(note).toBeHidden();
+    expect(await ref.boundingBox()).toEqual(mark);
+  } finally {
+    await page.close();
+  }
+});
+
+test("returning to an article keeps only one working footnote control", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /窗边的四秒钟/ }).click();
+  const trigger = page.getByRole("button", { name: "注释 1" });
+  const note = page.getByRole("note");
+  await trigger.click();
+  await expect(note).toBeVisible();
+  await nav(page, "writing").click();
+  await expect(trigger).toHaveCount(0);
+  await page.goBack();
+  await expect(trigger).toBeVisible();
+  await expect(page.locator("[data-footnotes]")).toBeHidden();
+  await expect(note).toBeHidden();
+  await trigger.click();
+  await expect(note).toBeVisible();
+  await page.mouse.click(10, 60);
+  await expect(note).toBeHidden();
+});
+
+test("direct links and print still expose the source of a floating footnote", async ({ page }) => {
+  await page.goto("/reading-sample#user-content-fn-timing");
+  const source = page.locator("[data-footnotes] li");
+  const ref = page.getByRole("button", { name: "注释 1" });
+  await expect(ref).toBeAttached();
+  await expect(source).toBeInViewport();
   await page.locator("[data-footnote-backref]").click();
   await expect(ref).toBeInViewport();
+  await expect(source).toBeHidden();
+  await ref.click();
+  await expect(page.getByRole("note")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(source).toBeVisible();
+  await expect(
+    page.locator(".footnote, [data-footnote-backref]").filter({ visible: true }),
+  ).toHaveCount(0);
+});
+
+test.describe("plain Markdown endnotes", () => {
+  test.use({ javaScriptEnabled: false });
+  test("references and return links still work without scripting", async ({ page }) => {
+    await page.goto("/reading-sample");
+    const ref = page.locator("a[data-footnote-ref]");
+    await ref.click();
+    await expect(page.locator("[data-footnotes] li")).toBeInViewport();
+    await page.locator("[data-footnote-backref]").click();
+    await expect(ref).toBeInViewport();
+  });
 });
 
 test("retry restores grouped entries and a slow portrait reserves its place on touch", async ({

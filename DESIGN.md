@@ -74,6 +74,8 @@
 
 ## Interaction
 
+- **Footnotes in articles open in place.** Keep the number only on the reference. Show the original note in a soft, borderless popover without a pointer, heading or visible dismissal controls. Activating the same reference, pressing Escape, or tapping elsewhere closes it without moving the text. Hide the list only when every reference supports a popover. Keep the original notes available for direct links, printing and reading without JavaScript.
+
 - **Open a standalone article photo from its place on the page.** Keep it left aligned in the text. Expand and return in 180ms with the site's ease-out. Drag and pinch follow the fingers directly. Small wheel movements make small adjustments around the pointer. Closing restores the same reading position and focus.
 
 - **Keep optional text in the reading flow.** Use a solid near-black mask on light paper for `||short phrases||`. Hover to peek and tap to pin or close without reflow. Longer notes use a native disclosure with a small plus or minus in the margin. Keep both readable without JavaScript.

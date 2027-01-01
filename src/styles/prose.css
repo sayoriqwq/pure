@@ -85,6 +85,107 @@
   color: var(--muted);
   margin-top: 48px;
 }
+/* The list still supplies the note text, direct links and the print edition. */
+@media screen {
+  article.prose:has(button[data-footnote-ref]):not(:has(a[data-footnote-ref]))
+    [data-footnotes]:not(:target, :has(:target)) {
+    display: none;
+  }
+}
+@media print {
+  .prose .footnote,
+  .prose [data-footnote-backref] {
+    display: none;
+  }
+}
+.prose [data-footnotes] #footnote-label {
+  @apply sr-only;
+}
+.prose [data-footnotes] ol {
+  padding-inline-start: 16px;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+.prose [data-footnotes] p {
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+.prose [data-footnote-backref] {
+  padding: 8px 4px;
+}
+.prose sup:has([data-footnote-ref]) {
+  top: -6px;
+  font-size: 12px;
+}
+.prose :is(a, button)[data-footnote-ref] {
+  display: inline-block;
+  position: relative;
+  min-width: 16px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: center;
+  color: var(--body-ink);
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  transition:
+    color 120ms var(--ease-out),
+    background-color 120ms var(--ease-out);
+}
+.prose [data-footnote-ref]::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+}
+@media (pointer: coarse) {
+  .prose [data-footnote-ref]::after {
+    inset: -10px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .prose [data-footnote-ref]:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+.prose [data-footnote-ref]:is(:focus-visible, :active),
+.prose:has(.footnote:popover-open) button[data-footnote-ref]:focus {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.prose .footnote {
+  position: fixed;
+  inset: auto;
+  visibility: hidden;
+  width: min(336px, 100% - 48px);
+  margin: 0;
+  padding: 12px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 12px;
+  background: var(--canvas);
+  color: var(--body-ink);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--shadow) 8%, transparent);
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+.dark .prose .footnote {
+  background: color-mix(in srgb, var(--canvas) 94%, var(--ink));
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--shadow) 28%, transparent);
+}
+.prose .footnote p {
+  margin: 0;
+  text-wrap: balance;
+}
+.prose .footnote p + p {
+  margin-top: 8px;
+}
+.prose .footnote > :last-child {
+  margin-bottom: 0;
+}
 .prose pre,
 .thought pre {
   margin: 26px 0;
