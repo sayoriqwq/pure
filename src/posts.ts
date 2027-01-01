@@ -2,13 +2,13 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import { imageSources } from "../worker/r2-upload/media";
 import { articleImages } from "./article-images";
 
-export function renderProse(entry: CollectionEntry<"posts" | "profile">) {
+export async function renderProse(entry: CollectionEntry<"posts" | "profile">) {
   const { rendered } = entry;
   const sources = imageSources(process.env.IMAGE_ORIGIN, process.env.IMAGE_ALIASES);
-  if (!rendered || !sources?.aliases.length) return render(entry);
+  if (!rendered || !sources || !/<img\b/i.test(rendered.html)) return render(entry);
   return render({
     ...entry,
-    rendered: { ...rendered, html: articleImages(rendered.html, sources) },
+    rendered: { ...rendered, html: await articleImages(rendered.html, sources) },
   });
 }
 
