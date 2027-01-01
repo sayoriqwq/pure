@@ -64,9 +64,13 @@ test("writing keeps flat article links, readable dates and a quiet reading surfa
   await expect(page.locator("pre")).toContainText("const rhythm");
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await page.reload();
-  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(22, 22, 21)");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(14, 14, 13)");
+  await expect(page.locator("article pre").first()).toHaveCSS(
+    "background-color",
+    "rgb(24, 23, 22)",
+  );
   await nav(page, "writing").click();
-  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(22, 22, 21)");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(14, 14, 13)");
 });
 
 test("Sunlit diffuses shadows and keeps the wind moving across pages", async ({ page }) => {

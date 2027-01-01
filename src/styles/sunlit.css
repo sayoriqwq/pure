@@ -23,7 +23,7 @@ html.sunlit #sunlit-sky {
   visibility: hidden;
 }
 html.sunlit-animate-sunset #sunlit-sky {
-  animation: sunlit-sunset 1.7s linear forwards;
+  animation: sunlit-sunset 1.4s linear forwards;
 }
 html.sunlit-animate-sunrise #sunlit-sky {
   animation: sunlit-sunrise 1s linear forwards;
@@ -62,10 +62,9 @@ html.sunlit-animate-sunrise #sunlit-sky {
 }
 
 #dappled-light {
+  /* Match the canvas right edge even when a scrollbar takes up space. */
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   overflow: hidden;
 }
 #progressive-blur {

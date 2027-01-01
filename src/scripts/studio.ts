@@ -1,4 +1,13 @@
 import { swapFunctions } from "astro:transitions/client";
+import {
+  changeLight,
+  changeSkyInk,
+  clearInk,
+  endSkyInk,
+  palette,
+  reverseInk,
+  syncLinkColors,
+} from "./ink";
 const root = document.documentElement.classList;
 const sky = document.getElementById("sunlit-sky")!;
 const leaf = sky.querySelector<HTMLElement>("#leaves")!;
@@ -13,7 +22,6 @@ const leavesReady = leaves
   .then(() => leaf.classList.add("ready"));
 const sunset = "sunlit-animate-sunset";
 const sunrise = "sunlit-animate-sunrise";
-let ink: Animation | undefined;
 let pausedAt: number | undefined;
 let preparing = false;
 let setWindActive: ((active: boolean) => void) | undefined;
@@ -33,28 +41,18 @@ function startWind() {
     });
 }
 
-function palette() {
-  const style = getComputedStyle(document.documentElement);
-  return Object.fromEntries(
-    ["--ink", "--body-ink", "--muted", "--faint", "--whisper"].map((name) => [
-      name,
-      style.getPropertyValue(name),
-    ]),
-  );
-}
-
 function skyAnimation() {
   return sky.getAnimations().find((a) => a instanceof CSSAnimation && a.playState === "running");
 }
 
 function endDaylightChange() {
   if (root.contains(sunset) || root.contains(sunrise)) root.remove(sunset, sunrise);
-  ink?.cancel();
-  ink = undefined;
+  endSkyInk();
 }
 
 function toggleTheme() {
   if (reduced.matches || (!root.contains("sunlit") && getComputedStyle(sky).opacity === "0")) {
+    clearInk();
     root.toggle("dark");
     return;
   }
@@ -62,35 +60,31 @@ function toggleTheme() {
   if (current) {
     root.toggle("dark");
     // Reversing at time zero would start playback at the far endpoint.
-    if (current.currentTime === 0) return endDaylightChange();
+    if (current.currentTime === 0) {
+      clearInk();
+      return endDaylightChange();
+    }
     current.reverse();
-    ink?.reverse();
+    reverseInk(current);
     return;
   }
   const before = palette();
   const dark = root.toggle("dark");
   root.remove(sunset, sunrise);
   root.add(dark ? sunset : sunrise);
-  const duration = skyAnimation()?.effect?.getTiming().duration;
-  if (typeof duration !== "number") return;
-
-  // Switch ink once the sky has darkened or brightened enough. Reversing the
-  // same timeline keeps the text on the correct side of the color change.
-  const after = palette();
-  ink = document.documentElement.animate(
-    [{ ...before, easing: "steps(1, end)" }, { ...after, offset: dark ? 0.45 : 0.32 }, after],
-    duration,
-  );
+  const animation = skyAnimation();
+  if (animation) changeSkyInk(animation, before, dark);
 }
 
 function syncSunlit() {
   const visible = root.contains("sunlit") || getComputedStyle(sky).opacity !== "0";
   // Preference restoration can also remove the animation classes.
-  if (ink && !root.contains(sunset) && !root.contains(sunrise)) endDaylightChange();
+  if (!root.contains(sunset) && !root.contains(sunrise)) endSkyInk();
   if (reduced.matches || !visible) {
     if (pausedAt !== undefined) return;
     sky.toggleAttribute("data-paused", true);
     endDaylightChange();
+    clearInk();
     setWindActive?.(false);
     wind.pauseAnimations();
     pausedAt = performance.now();
@@ -143,13 +137,20 @@ document.addEventListener("click", (event) => {
   const action = event.target.closest<HTMLButtonElement>("button[data-action]")?.dataset.action;
   switch (action) {
     case "water":
-      root.toggle("sunlit", root.toggle("unlocked"));
-      break;
     case "sunlit":
-      if (!root.contains("unlocked")) return;
-      root.toggle("sunlit");
+      if (action === "sunlit" && !root.contains("unlocked")) return;
+      syncLinkColors(sky);
+      changeLight(
+        () => {
+          if (action === "water") root.toggle("sunlit", root.toggle("unlocked"));
+          else root.toggle("sunlit");
+        },
+        sky,
+        reduced.matches,
+      );
       break;
     case "dark":
+      syncLinkColors(sky);
       toggleTheme();
       break;
     default:

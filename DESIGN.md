@@ -19,7 +19,8 @@
 
 - **Always use the soft warm-neutral token palette and never harden contrast.**
   - Light canvas: `--canvas: #faf9f7`, `--ink: #2c2b29`, `--body-ink: #474542`, `--muted: #7c7872`, `--faint: #a8a49d`, `--whisper: #c2beb7`, `--hairline: rgba(44, 43, 41, 0.085)`, `--link-line: rgba(44, 43, 41, 0.24)`, `--code-bg: #f3f2ef`.
-  - Dark canvas: `--canvas: #161615`, `--ink: #e6e4df`, `--body-ink: #bfbcb6`, `--muted: #827f79`, `--faint: #5e5b56`, `--whisper: #474540`, `--hairline: rgba(230, 228, 223, 0.085)`, `--link-line: rgba(230, 228, 223, 0.24)`, `--code-bg: #1e1d1c`.
+  - Dark canvas: `--canvas: #0e0e0d`, `--ink: #e6e4df`, `--body-ink: #bfbcb6`, `--muted: #827f79`, `--faint: #5e5b56`, `--whisper: #474540`, `--hairline: rgba(230, 228, 223, 0.085)`, `--link-line: rgba(230, 228, 223, 0.24)`, `--code-bg: #181716`.
+  - Keep the plain night deeper than the blue Sunlit room. Darken the code surface with the canvas to preserve their gentle separation. Keep the warm daylight paper.
   - Never use pure `#ffffff`/`#000000`, never darken `--faint`, and never bump body or list-title font weight above `400` to raise contrast.
   Why: Soft, low-glare contrast creates a calm, comfortable reading space; tightening contrast makes the page feel cold and heavy.
 
@@ -65,6 +66,7 @@
   <!-- 2027-01-01 用户确认「文字可以作为怎么画面中最安定的部分」「那打断了阅读体验」 -->
 
 - **Make each sunrise or sunset read as a single change in light.** Let ink and code surfaces change while the room is visibly changing. Never let the sky settle and then switch the text. Judge the whole scene and a line of text separately at normal speed.
+  Sunset takes 1,400 ms. Ink crosses over in 120 ms centered at 45% (630 ms), while the shutters close and code reflects the amber light. Sunrise takes 1,000 ms with its own 320 ms midpoint. Links follow the ink. Keep the four-second shadow fade and the wind independent of the sky clock.
   *Why* — Early ink can feel good on its own while the room loses continuity. A second beat draws attention to the type.
   <!-- 2027-01-01 用户确认「好像是播放了两段动画，所以说字体的跳变会显得很明显」 -->
 

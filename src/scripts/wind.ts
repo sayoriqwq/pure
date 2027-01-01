@@ -44,6 +44,8 @@ export async function prepareWind(svg: SVGSVGElement, image: HTMLImageElement) {
   let lit = theme.classList.contains("sunlit");
   let serial = 0;
   let retired = false;
+  // A scrollbar can appear after navigation without a window resize event.
+  const dimensions = new ResizeObserver(settle);
   const observer = new MutationObserver(() => {
     const nextDark = theme.classList.contains("dark");
     const nextLit = theme.classList.contains("sunlit");
@@ -146,7 +148,7 @@ export async function prepareWind(svg: SVGSVGElement, image: HTMLImageElement) {
     retired = true;
     serial++;
     observer.disconnect();
-    window.removeEventListener("resize", settle);
+    dimensions.disconnect();
     room.remove();
   }
   const fallback = () => {
@@ -181,8 +183,8 @@ export async function prepareWind(svg: SVGSVGElement, image: HTMLImageElement) {
         dark = theme.classList.contains("dark");
         lit = theme.classList.contains("sunlit");
         observer.observe(theme, { attributeFilter: ["class"] });
-        window.addEventListener("resize", settle);
-        settle();
+        dimensions.observe(sky);
+        dimensions.observe(blinds);
       }
     }
   };

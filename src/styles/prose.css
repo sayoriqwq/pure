@@ -196,11 +196,50 @@
   font: 13px/22px var(--font-mono);
   color: var(--ink);
 }
-.astro-code span {
-  color: var(--shiki-light);
+:root {
+  --syntax-dark: 0%;
+  --syntax-ink: 0%;
 }
-.dark .astro-code span {
-  color: var(--shiki-dark);
+html.dark {
+  --syntax-dark: 100%;
+}
+.astro-code span {
+  --syntax: color-mix(in oklab, var(--shiki-light), var(--shiki-dark) var(--syntax-dark));
+  --mixed: color-mix(in oklab, var(--syntax), var(--body-ink) var(--syntax-ink));
+  color: var(--mixed);
+}
+/* Keep hover transitions at rest, but let links and notes follow the root ink
+   directly during a theme change. The reader's position never changes. */
+html.ink-sync
+  :is(.prose a, .thought a, nav a, .water button, .icon, button[data-footnote-ref], #clear) {
+  transition-property: transform, scale;
+}
+html:is(.sunlit-animate-sunset, .sunlit-animate-sunrise) :is(#studio, .astro-code) {
+  paint-order: stroke fill;
+  -webkit-text-stroke: var(--rim-size) var(--rim-color);
+}
+@supports (color: oklab(from red l a b)) {
+  html.ink-sync .astro-code {
+    background-color: oklab(
+      from var(--code-bg) l calc(a + 0.034 * var(--paper-sun)) calc(b + 0.061 * var(--paper-sun)) /
+        calc(alpha - 0.08 * var(--paper-sun))
+    );
+  }
+  html.ink-sync .astro-code span[style] {
+    --gain: calc(1 + 0.9 * var(--ink-chroma));
+    color: oklab(from var(--mixed) l calc(a * var(--gain)) calc(b * var(--gain)));
+  }
+  /* Both GitHub palettes use #6a737d for comments. Keep a subtle color
+     difference from the paper even at equal lightness. */
+  html.ink-sync .astro-code span[style*="--shiki-light:#6a737d" i] {
+    color: oklab(
+      from var(--mixed) l calc(a + 0.035 * var(--ink-temperature))
+        calc(b + 0.055 * var(--ink-temperature))
+    );
+  }
+  html.sunlit-animate-sunset .astro-code span[style*="--shiki-light:#6a737d" i] {
+    --mixed: color-mix(in oklab, var(--syntax), var(--ink) var(--syntax-ink));
+  }
 }
 main :not(pre) > code {
   font: 0.84em var(--font-mono);
