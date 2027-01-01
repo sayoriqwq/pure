@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({
   viewport: { width: 1440, height: 750 },
@@ -7,30 +7,55 @@ test.use({
   },
 });
 
-test("all navigation labels use Newsreader even when external fonts are unavailable", async ({
+async function expectFont(page: Page, selector: string, family: RegExp, count = 1) {
+  await expect(page.locator(selector)).toHaveCount(count);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+    expect(nodeIds, selector).toHaveLength(count);
+    for (const nodeId of nodeIds) {
+      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+      expect(fonts, selector).toMatchObject([
+        { isCustomFont: true, familyName: expect.stringMatching(family) },
+      ]);
+    }
+  } finally {
+    await cdp.detach();
+  }
+}
+
+test("navigation, titles, dates and reading text keep their faces without network fonts", async ({
   page,
 }) => {
   await page.addInitScript(() =>
     localStorage.setItem("pure:preferences", JSON.stringify({ unlocked: true })),
   );
-  await page.route("**/*.woff2", (route) => route.abort());
-  await page.goto("/");
-
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("DOM.enable");
-  await cdp.send("CSS.enable");
-  const { root } = await cdp.send("DOM.getDocument");
-  const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
-    nodeId: root.nodeId,
-    selector: "nav a",
+  const external: string[] = [];
+  await page.route("**/*.woff2", (route) => {
+    external.push(route.request().url());
+    return route.abort();
   });
-  expect(nodeIds).toHaveLength(3);
-  for (const nodeId of nodeIds) {
-    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
-    expect(fonts).toMatchObject([
-      { isCustomFont: true, familyName: expect.stringMatching(/Newsreader/) },
-    ]);
-  }
+  await page.goto("/");
+  await expectFont(page, "nav a", /Newsreader/, 3);
+  await expectFont(page, "main li:first-child .post-title", /Noto Sans SC/);
+  await expectFont(page, "main li:first-child time", /Inter/);
+  await page.locator("main li a").first().click();
+  await expect(page.locator("main h1")).toBeVisible();
+  await expectFont(page, "main h1", /Noto Sans SC/);
+  await page.goBack();
+  await expectFont(page, "main li:first-child time", /Inter/);
+  await page.goto("/reading-sample");
+  await page.reload();
+  await expectFont(page, "article h1", /Noto Sans SC/);
+  await expectFont(page, "article > p:first-of-type", /Noto Sans SC/);
+  await expectFont(page, "article > h2:first-of-type", /Noto Sans SC/);
+  await expectFont(page, "article > pre:last-of-type code span.line:last-child", /JetBrains Mono/);
+  await page.goto("/about");
+  await expectFont(page, ".water .unlocked", /Newsreader/);
+  expect(external).toEqual([]);
 });
 
 test("the article title grows in place when a scrollbar appears and on return", async ({

@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/prose.css";
 import navFont from "../styles/nav-font.css?inline";
+import { pageFonts } from "../page-fonts";
 import Sunlit from "../components/Sunlit.astro";
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
 }
 const { page, title } = Astro.props;
 const links = ["writing", "thoughts", "about"];
+const content = await Astro.slots.render("default");
+const fonts = await pageFonts(content, page === "thoughts");
 ---
 
 <!doctype html>
@@ -20,9 +23,12 @@ const links = ["writing", "thoughts", "about"];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title ? title + " · pure" : "pure"}</title>
     <style is:inline set:html={navFont}></style>
+    <style is:inline data-page-fonts set:html={fonts}></style>
     <script is:inline>
-      // Decode the embedded labels while the main stylesheet is still loading.
-      document.fonts?.load('italic 16px "Newsreader Nav"', "writing").catch(() => {});
+      // Start decoding the embedded faces before the browser lays out the page.
+      document.fonts?.forEach((face) => {
+        if (!face.family.includes("Noto Sans SC")) face.load().catch(() => {});
+      });
       (() => {
         const key = "pure:preferences";
         const root = document.documentElement.classList;
@@ -118,7 +124,7 @@ const links = ["writing", "thoughts", "about"];
         </div>
       </aside>
       <main class="min-h-[280px] min-w-0 pb-[56px] pl-[44px] wrap-anywhere narrow:pb-[24px] narrow:pl-0">
-        <slot />
+        <Fragment set:html={content} />
       </main>
     </div>
   </body>

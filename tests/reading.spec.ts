@@ -20,6 +20,53 @@ function blur(target: Locator) {
 
 const light = (page: Page) => page.getByRole("button", { name: "Toggle Sunlit atmosphere" });
 
+test("the feed waits for the Chinese glyphs in a freshly fetched entry", async ({ page }) => {
+  const item = { ...items[0], html: "<p>清晨 <strong>树影</strong></p>" };
+  await page.route(feed, (r) => r.fulfill({ json: { items: [item] } }));
+  await page.goto("/thoughts");
+  const entry = page.locator(".thought");
+  await expect(entry).toBeVisible();
+  await expect(entry).toHaveCSS("font-family", /Noto Sans SC/);
+  expect(
+    await entry.evaluate(
+      () =>
+        document.fonts.check('400 15.5px "Noto Sans SC"', "清晨") &&
+        document.fonts.check('600 15.5px "Noto Sans SC"', "树影"),
+    ),
+  ).toBe(true);
+});
+
+test("a late font cannot change a visible thought, including after a refresh", async ({ page }) => {
+  let reads = 0;
+  await page.route(feed, (r) => {
+    reads++;
+    return r.fulfill({ json: { items: [items[0]] } });
+  });
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page.route("**/*.woff2", async (route) => {
+    await promise;
+    await route.continue();
+  });
+  const requested = page.waitForRequest(/noto-sans-sc-.*\.woff2/);
+  await page.goto("/thoughts", { waitUntil: "domcontentloaded" });
+  await requested;
+  const entry = page.locator(".thought");
+  try {
+    await expect(entry).toBeVisible();
+    await expect(entry).not.toHaveCSS("font-family", /Noto Sans SC/);
+  } finally {
+    resolve();
+  }
+  await page.evaluate(() => document.fonts.ready);
+  await expect(entry).not.toHaveCSS("font-family", /Noto Sans SC/);
+  const original = await entry.elementHandle();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect.poll(() => reads).toBe(2);
+  await original.waitForElementState("hidden");
+  await expect(entry).toBeVisible();
+  await expect(entry).not.toHaveCSS("font-family", /Noto Sans SC/);
+});
+
 test("a reader can follow a shared link without changing preferences", async ({ page }) => {
   await page.route(feed, (r) => r.fulfill({ json: { items } }));
   await page.goto("/thoughts");

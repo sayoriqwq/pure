@@ -1,9 +1,4 @@
 @import "tailwindcss" source("../");
-@import "@fontsource-variable/inter/standard.css";
-@import "@fontsource-variable/newsreader/standard-italic.css";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/noto-sans-sc/400.css";
-@import "@fontsource/noto-sans-sc/600.css";
 @import "./scrollbars.css";
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant narrow (@media (width <= 720px));
@@ -18,8 +13,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sunlit-timing: cubic-bezier(0.455, 0.19, 0, 0.985);
 
-  --font-sans:
-    "Inter Variable", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-sans: "Inter Variable", "Page SC", var(--font-system);
   --font-serif-en: "Newsreader Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", "SF Mono", ui-monospace, Menlo, monospace;
 

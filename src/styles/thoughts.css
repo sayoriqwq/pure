@@ -1,3 +1,6 @@
+@import "@fontsource/noto-sans-sc/400.css";
+@import "@fontsource/noto-sans-sc/600.css";
+
 #thoughts {
   overflow-anchor: none;
 }
@@ -28,8 +31,12 @@
   font-variant-numeric: tabular-nums;
 }
 .thought {
+  font-family: "Inter Variable", var(--font-system);
   color: var(--ink);
   text-wrap: pretty;
+}
+.thought.typeset {
+  font-family: "Inter Variable", "Noto Sans SC", var(--font-system);
 }
 .thought > * + * {
   margin-top: 10px;

@@ -105,6 +105,19 @@ sky.addEventListener("transitionend", (event) => {
 syncSunlit();
 if (pausedAt === undefined) startWind();
 
+// A direct cut skips the new document's head script. Decode its embedded
+// fonts without registering them against the page the reader is still on.
+document.addEventListener("astro:before-preparation", (event) => {
+  const load = event.loader;
+  event.loader = async () => {
+    await load();
+    if (event.signal.aborted || event.defaultPrevented || !window.FontFace) return;
+    const css = event.newDocument.querySelector("style[data-page-fonts]")?.textContent;
+    const sources = css?.match(/url\(data:font\/woff2;base64,[^)]+\)/g) ?? [];
+    await Promise.allSettled(sources.map((src) => new FontFace("Preload", src).load()));
+  };
+});
+
 document.addEventListener("astro:before-swap", (event) => {
   const doc = event.newDocument;
   const studio = document.getElementById("studio");

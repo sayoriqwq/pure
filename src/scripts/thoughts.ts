@@ -81,7 +81,50 @@ function dayLabel(date: string) {
   });
 }
 
-function append(entries: HTMLElement, items: Thought[]) {
+// Unlike articles, these characters aren't known at build time. Request only
+// the ranges needed by the sanitized text, before attaching it to the page.
+async function prepare(items: Thought[], fallback: Set<string>, signal: AbortSignal) {
+  const rows = items.map(({ key, date, html }) => {
+    const body = document.createElement("div");
+    body.className = "thought";
+    body.append(fragment(html));
+    return { key, date, body };
+  });
+  const ready = new Set<string>();
+  const loads = rows.map(async ({ key, body }) => {
+    if (!document.fonts || fallback.has(key)) return;
+    const chars = {
+      400: body.textContent,
+      600: Array.from(body.querySelectorAll("strong"), (node) => node.textContent).join(""),
+    };
+    await Promise.all(
+      Object.entries(chars).map(([weight, text]) => {
+        const glyphs = [...new Set(text.replace(/[\s -~]/g, ""))].join("");
+        if (glyphs) return document.fonts.load(`${weight} 15.5px "Noto Sans SC"`, glyphs);
+      }),
+    );
+    ready.add(key);
+  });
+  // On a slow connection, keep the local face for that entry for this visit.
+  // Even a later visibility refresh must not replace text under the reader.
+  let timer: number | undefined;
+  await Promise.race([
+    Promise.allSettled(loads),
+    new Promise<void>((resolve) => {
+      timer = window.setTimeout(resolve, 600);
+    }),
+  ]);
+  clearTimeout(timer);
+  if (!signal.aborted) {
+    for (const { key, body } of rows) {
+      if (ready.has(key)) body.classList.add("typeset");
+      else fallback.add(key);
+    }
+  }
+  return rows;
+}
+
+function append(entries: HTMLElement, items: Awaited<ReturnType<typeof prepare>>) {
   for (const item of items) {
     const day = item.date.slice(0, 10);
     let section = entries.lastElementChild;
@@ -98,13 +141,10 @@ function append(entries: HTMLElement, items: Thought[]) {
     const row = document.createElement("article");
     row.tabIndex = 0;
     row.dataset.key = item.key;
-    const body = document.createElement("div");
-    body.className = "thought";
-    body.append(fragment(item.html));
     const time = document.createElement("time");
     time.dateTime = item.date.replace(" ", "T");
     time.textContent = item.date.slice(11);
-    row.append(body, time);
+    row.append(item.body, time);
     section.append(row);
   }
 }
@@ -160,6 +200,7 @@ function openFeed(view: HTMLElement) {
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   let request: AbortController | undefined;
+  const fallback = new Set<string>();
   let next: string | undefined;
   const toggle = () => {
     const pressed = entries.classList.toggle("clear");
@@ -205,12 +246,14 @@ function openFeed(view: HTMLElement) {
         target,
       );
       if (current.signal.aborted) return;
+      const prepared = await prepare(items, fallback, current.signal);
+      if (current.signal.aborted) return;
       const anchor = restore ?? position(entries);
       const active = document.activeElement;
       const focusKey = active?.closest("article")?.dataset.key;
       const link = active?.getAttribute("href");
       if (!extend) entries.replaceChildren();
-      append(entries, items);
+      append(entries, prepared);
       next = cursor;
       const header = entries.querySelector("header");
       clear.hidden = !header;
